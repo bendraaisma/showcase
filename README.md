@@ -1,22 +1,23 @@
 # Showcase Product Catalogue
 
-A full-stack product catalogue demo with an Angular storefront, Spring Boot, Quarkus, and Micronaut REST APIs, PostgreSQL persistence, and Garage-hosted product images. The frontend provides product search and category filters, plus a shopping cart stored in the browser.
+A full-stack product catalogue demo with an Angular storefront, Spring Boot, Quarkus, Micronaut, and Django REST APIs, PostgreSQL persistence, and Garage-hosted product images. The frontend provides product search and category filters, plus a shopping cart stored in the browser.
 
 ## Architecture
 
 ```text
 Browser
   ├── Angular app (localhost:4200)
-  │     └── /api/{springboot|quarkus|micronaut}/products → Nginx
+  │     └── /api/{springboot|quarkus|micronaut|django}/products → Nginx
   ├── Spring Boot API (localhost:8080) ──────────────────────────┐
   ├── Quarkus API (localhost:8081) ──────────────────────────────┤
   ├── Micronaut API (localhost:8082) ────────────────────────────┤
+  ├── Django API (localhost:8083) ───────────────────────────────┤
   │                                                             ▼
   │                                                    PostgreSQL (localhost:5432)
   └── product image URLs ─────────────────────────────→ Garage web (localhost:3902)
 ```
 
-Spring Boot, Quarkus, and Micronaut independently implement the same `GET /api/products` contract. The Angular app lets you select which API supplies the catalogue. Each backend uses its own PostgreSQL schema and Flyway migrations to create and seed its catalogue. The API returns image URLs; Garage serves the image files separately.
+Spring Boot, Quarkus, Micronaut, and Django independently implement the same `GET /api/products` contract. The Angular app lets you select which API supplies the catalogue. Each backend uses its own PostgreSQL schema and migrations to create and seed its catalogue. The API returns image URLs; Garage serves the image files separately.
 
 The cart and active catalogue filters are persisted in the browser's `localStorage`. They are not stored by the backend, and the API currently exposes read-only product data.
 
@@ -26,6 +27,7 @@ The cart and active catalogue filters are persisted in the browser's `localStora
 backend/springboot/       Spring Boot API and database migrations
 backend/quarkus/          Quarkus API and database migrations
 backend/micronaut/        Micronaut API and database migrations
+backend/jango/            Django API and database migrations
 frontend/angular/         Angular storefront
 infrastructure/           Local Docker Compose stack and Garage/PostgreSQL setup
 ```
@@ -64,9 +66,10 @@ docker compose -f infrastructure/development/docker/docker-compose.yml up --buil
 | Spring Boot API | <http://localhost:8080/api/products> |
 | Quarkus API | <http://localhost:8081/api/products> |
 | Micronaut API | <http://localhost:8082/api/products> |
+| Django API | <http://localhost:8083/api/products> |
 | Garage-hosted images | <http://showcase-images.web.garage.localhost:3902/> |
 
-Compose starts PostgreSQL, all three API implementations, Angular, Garage, and a one-shot `garage-import` service that syncs the files in `infrastructure/development/docker/data` to the Garage bucket. To sync the files again after adding or changing them, run:
+Compose starts PostgreSQL, all four API implementations, Angular, Garage, and a one-shot `garage-import` service that syncs the files in `infrastructure/development/docker/data` to the Garage bucket. To sync the files again after adding or changing them, run:
 
 ```bash
 docker compose -f infrastructure/development/docker/docker-compose.yml run --rm garage-import
@@ -94,8 +97,9 @@ For service-specific setup, build, and test instructions, see:
 - [Spring Boot API](backend/springboot/README.md)
 - [Quarkus API](backend/quarkus/README.md)
 - [Micronaut API](backend/micronaut/README.md)
+- [Django API](backend/jango/README.md)
 
-The Angular development proxy forwards `/api/springboot/**`, `/api/quarkus/**`, and `/api/micronaut/**` to localhost ports `8080`, `8081`, and `8082`.
+The Angular development proxy forwards `/api/springboot/**`, `/api/quarkus/**`, `/api/micronaut/**`, and `/api/django/**` to localhost ports `8080`, `8081`, `8082`, and `8083`.
 
 ## Configuration and Local-Only Defaults
 
@@ -107,6 +111,7 @@ Compose supports these environment variables. Set them in your shell or a `.env`
 | `SPRINGBOOT_PORT` | `8080` | Host port for the Spring Boot API |
 | `QUARKUS_PORT` | `8081` | Host port for the Quarkus API |
 | `MICRONAUT_PORT` | `8082` | Host port for the Micronaut API |
+| `DJANGO_PORT` | `8083` | Host port for the Django API |
 | `POSTGRES_PORT` | `5432` | Host port for PostgreSQL |
 | `APP_DB_NAME` | `showcase` | PostgreSQL database name |
 | `APP_DB_USER` | `showcase` | PostgreSQL username |
