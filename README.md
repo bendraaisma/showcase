@@ -17,10 +17,10 @@ Browser
   ├── NestJS API (localhost:8086) ────────────────────────────────┤
   │                                                             ▼
   │                                                    PostgreSQL (localhost:5432)
-  └── product image URLs ─────────────────────────────→ Garage web (localhost:3902)
+  └── Angular-resolved image URLs ────────────────────→ Garage web (localhost:3902)
 ```
 
-Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS independently implement the same `GET /api/products` contract. The Angular app lets you select which API supplies the catalogue. Each backend uses its own PostgreSQL schema and migrations to create and seed its catalogue. The API returns image URLs; Garage serves the image files separately.
+Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS independently implement the same `GET /api/products` contract. The Angular app lets you select which API supplies the catalogue. Each backend uses its own PostgreSQL schema and migrations to create and seed its catalogue. The API returns image paths; Angular resolves them using its configured Garage image base URL, and Garage serves the image files separately.
 
 The cart and active catalogue filters are persisted in the browser's `localStorage`. They are not stored by the backend, and the API currently exposes read-only product data.
 
