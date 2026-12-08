@@ -102,14 +102,14 @@ The named PostgreSQL and Garage volumes are kept when the stack is stopped. Remo
 
 For service-specific setup, build, and test instructions, see:
 
-- [Angular storefront](frontend/angular/README.md)
-- [Spring Boot API](backend/springboot/README.md)
-- [Quarkus API](backend/quarkus/README.md)
-- [Micronaut API](backend/micronaut/README.md)
-- [Django API](backend/jango/README.md)
-- [FastAPI](backend/fast/README.md)
-- [ASP.NET Core API](backend/aspnet/README.md)
-- [NestJS API](backend/nestjs/README.md)
+- [Angular storefront](https://git.draaisma.tech/bernard/frontend/-/blob/develop/angular/README.md)
+- [Spring Boot API](https://git.draaisma.tech/bernard/backend/-/blob/develop/springboot/README.md)
+- [Quarkus API](https://git.draaisma.tech/bernard/backend/-/blob/develop/quarkus/README.md)
+- [Micronaut API](https://git.draaisma.tech/bernard/backend/-/blob/develop/micronaut/README.md)
+- [Django API](https://git.draaisma.tech/bernard/backend/-/blob/develop/jango/README.md)
+- [FastAPI](https://git.draaisma.tech/bernard/backend/-/blob/develop/fast/README.md)
+- [ASP.NET Core API](https://git.draaisma.tech/bernard/backend/-/blob/develop/aspnet/README.md)
+- [NestJS API](https://git.draaisma.tech/bernard/backend/-/blob/develop/nestjs/README.md)
 
 The Angular development proxy forwards `/api/springboot/**`, `/api/quarkus/**`, `/api/micronaut/**`, `/api/django/**`, `/api/fast/**`, `/api/aspnet/**`, and `/api/nestjs/**` to localhost ports `8080` through `8086`.
 
