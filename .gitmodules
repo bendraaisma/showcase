@@ -1,9 +1,9 @@
 [submodule "backend"]
 	path = backend
-	url = ./backend
+	url = https://git.draaisma.tech/bernard/backend.git
 [submodule "frontend"]
 	path = frontend
-	url = ./frontend
+	url = https://git.draaisma.tech/bernard/frontend.git
 [submodule "infrastructure"]
 	path = infrastructure
-	url = ./infrastructure
+	url = https://git.draaisma.tech/bernard/infrastructure.git
