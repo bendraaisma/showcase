@@ -1,25 +1,26 @@
 # Showcase Product Catalogue
 
-A full-stack product catalogue demo with an Angular storefront, Spring Boot, Quarkus, Micronaut, Django, FastAPI, and ASP.NET Core REST APIs, PostgreSQL persistence, and Garage-hosted product images. The frontend provides product search and category filters, plus a shopping cart stored in the browser.
+A full-stack product catalogue demo with an Angular storefront, Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS REST APIs, PostgreSQL persistence, and Garage-hosted product images. The frontend provides product search and category filters, plus a shopping cart stored in the browser.
 
 ## Architecture
 
 ```text
 Browser
   ├── Angular app (localhost:4200)
-  │     └── /api/{springboot|quarkus|micronaut|django|fast|aspnet}/products → Nginx
+  │     └── /api/{springboot|quarkus|micronaut|django|fast|aspnet|nestjs}/products → Nginx
   ├── Spring Boot API (localhost:8080) ──────────────────────────┐
   ├── Quarkus API (localhost:8081) ──────────────────────────────┤
   ├── Micronaut API (localhost:8082) ────────────────────────────┤
   ├── Django API (localhost:8083) ───────────────────────────────┤
   ├── FastAPI (localhost:8084) ──────────────────────────────────┤
   ├── ASP.NET Core API (localhost:8085) ─────────────────────────┤
+  ├── NestJS API (localhost:8086) ────────────────────────────────┤
   │                                                             ▼
   │                                                    PostgreSQL (localhost:5432)
   └── product image URLs ─────────────────────────────→ Garage web (localhost:3902)
 ```
 
-Spring Boot, Quarkus, Micronaut, Django, FastAPI, and ASP.NET Core independently implement the same `GET /api/products` contract. The Angular app lets you select which API supplies the catalogue. Each backend uses its own PostgreSQL schema and migrations to create and seed its catalogue. The API returns image URLs; Garage serves the image files separately.
+Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS independently implement the same `GET /api/products` contract. The Angular app lets you select which API supplies the catalogue. Each backend uses its own PostgreSQL schema and migrations to create and seed its catalogue. The API returns image URLs; Garage serves the image files separately.
 
 The cart and active catalogue filters are persisted in the browser's `localStorage`. They are not stored by the backend, and the API currently exposes read-only product data.
 
@@ -32,6 +33,7 @@ backend/micronaut/        Micronaut API and database migrations
 backend/jango/            Django API and database migrations
 backend/fast/              FastAPI service and Alembic migrations
 backend/aspnet/            ASP.NET Core API and EF Core migration
+backend/nestjs/            NestJS API and TypeORM migration
 frontend/angular/         Angular storefront
 infrastructure/           Local Docker Compose stack and Garage/PostgreSQL setup
 ```
@@ -73,9 +75,10 @@ docker compose -f infrastructure/development/docker/docker-compose.yml up --buil
 | Django API | <http://localhost:8083/api/products> |
 | FastAPI | <http://localhost:8084/api/products> |
 | ASP.NET Core API | <http://localhost:8085/api/products> |
+| NestJS API | <http://localhost:8086/api/products> |
 | Garage-hosted images | <http://showcase-images.web.garage.localhost:3902/> |
 
-Compose starts PostgreSQL, all six API implementations, Angular, Garage, and a one-shot `garage-import` service that syncs the files in `infrastructure/development/docker/data` to the Garage bucket. To sync the files again after adding or changing them, run:
+Compose starts PostgreSQL, all seven API implementations, Angular, Garage, and a one-shot `garage-import` service that syncs the files in `infrastructure/development/docker/data` to the Garage bucket. To sync the files again after adding or changing them, run:
 
 ```bash
 docker compose -f infrastructure/development/docker/docker-compose.yml run --rm garage-import
@@ -106,8 +109,9 @@ For service-specific setup, build, and test instructions, see:
 - [Django API](backend/jango/README.md)
 - [FastAPI](backend/fast/README.md)
 - [ASP.NET Core API](backend/aspnet/README.md)
+- [NestJS API](backend/nestjs/README.md)
 
-The Angular development proxy forwards `/api/springboot/**`, `/api/quarkus/**`, `/api/micronaut/**`, `/api/django/**`, `/api/fast/**`, and `/api/aspnet/**` to localhost ports `8080` through `8085`.
+The Angular development proxy forwards `/api/springboot/**`, `/api/quarkus/**`, `/api/micronaut/**`, `/api/django/**`, `/api/fast/**`, `/api/aspnet/**`, and `/api/nestjs/**` to localhost ports `8080` through `8086`.
 
 ## Configuration and Local-Only Defaults
 
@@ -122,6 +126,7 @@ Compose supports these environment variables. Set them in your shell or a `.env`
 | `DJANGO_PORT` | `8083` | Host port for the Django API |
 | `FAST_PORT` | `8084` | Host port for the FastAPI service |
 | `ASPNET_PORT` | `8085` | Host port for the ASP.NET Core API |
+| `NESTJS_PORT` | `8086` | Host port for the NestJS API |
 | `POSTGRES_PORT` | `5432` | Host port for PostgreSQL |
 | `APP_DB_NAME` | `showcase` | PostgreSQL database name |
 | `APP_DB_USER` | `showcase` | PostgreSQL username |
