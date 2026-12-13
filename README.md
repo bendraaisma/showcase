@@ -1,6 +1,6 @@
 # Showcase Product Catalogue
 
-A full-stack product catalogue demo with an Angular storefront, Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS REST APIs, PostgreSQL persistence, and Garage-hosted product images. The frontend provides product search and category filters, plus a shopping cart stored in the browser.
+A full-stack product catalogue demo with an Angular storefront, an Ionic Android app, Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS REST APIs, PostgreSQL persistence, and Garage-hosted product images. The clients provide product search and category filters, plus a locally stored shopping cart.
 
 ## Architecture
 
@@ -41,7 +41,7 @@ mobile/ionic/             Ionic mobile app and Android debug APK service
 infrastructure/           Local Docker Compose stack and Garage/PostgreSQL setup
 ```
 
-The backend, frontend, and infrastructure directories are Git submodules. Clone with submodules:
+The backend, frontend, mobile, and infrastructure directories are Git submodules. Clone with submodules:
 
 ```bash
 git clone --recurse-submodules <repository-url>
@@ -82,7 +82,7 @@ docker compose -f infrastructure/development/docker/docker-compose.yml up --buil
 | NestJS API | <http://localhost:8086/api/products> |
 | Garage-hosted images | <http://showcase-images.web.garage.localhost:3902/> |
 
-Compose starts PostgreSQL, all seven API implementations, Angular, Garage, and a one-shot `garage-import` service that syncs the files in `infrastructure/development/docker/data` to the Garage bucket. To sync the files again after adding or changing them, run:
+Compose starts PostgreSQL, all seven API implementations, Angular, the Ionic debug APK download service, Garage, and a one-shot `garage-import` service that syncs the files in `infrastructure/development/docker/data` to the Garage bucket. The APK build downloads the Android SDK and may take longer than the other services. To sync the files again after adding or changing them, run:
 
 ```bash
 docker compose -f infrastructure/development/docker/docker-compose.yml run --rm garage-import
@@ -106,9 +106,9 @@ The named PostgreSQL and Garage volumes are kept when the stack is stopped. Remo
 
 The infrastructure pipeline deploys PostgreSQL and Garage automatically to the `staging-showcase` namespace. Its production deployment to `showcase` is manual. Deploy infrastructure before the applications; its production deployment must be promoted before production apps can use the database and image services.
 
-The backend pipeline deploys changed apps to staging automatically. Each `production_<app>` job is a manual promotion of that app's staged image to `showcase`. Backend Services are internal `ClusterIP` Services; the frontend reaches them by Service name. The frontend pipeline deploys to staging automatically and provides a manual `production_manual` deployment. Its public URLs are <https://staging-showcase.draaisma.tech> and <https://showcase.draaisma.tech>.
+The backend pipeline deploys changed apps to staging automatically. Each `production_<app>` job is a manual promotion of that app's staged image to `showcase`. Backend Services are internal `ClusterIP` Services; the frontend reaches them by Service name. The frontend pipeline deploys to staging automatically and provides a manual `production_manual` deployment. Its public URLs are <https://staging-showcase.draaisma.tech> and <https://showcase.draaisma.tech>. The mobile pipeline likewise deploys the debug APK service to staging automatically and promotes it to production manually.
 
-The frontend's Nginx proxy routes API requests to the backend Services and image requests to Garage's web Service, `showcase-garage.<namespace>.svc.cluster.local:3902`. The API Services and Garage must be running in the same target namespace as the frontend. See the [infrastructure README](infrastructure/README.md), [backend README](backend/README.md), and [frontend README](frontend/README.md) for deployment prerequisites and details.
+The frontend's Nginx proxy routes API requests to the backend Services, image requests to Garage's web Service, `showcase-garage.<namespace>.svc.cluster.local:3902`, and `/download/` to `ionic-apk.<namespace>.svc.cluster.local:80`. These Services must be available in the frontend's target namespace. The APK is a debug build, not a release-signed APK. See the [infrastructure README](infrastructure/README.md), [backend README](backend/README.md), [frontend README](frontend/README.md), and [mobile README](mobile/README.md) for deployment prerequisites and details.
 
 ## Local Development
 
@@ -140,6 +140,7 @@ Compose supports these environment variables. Set them in your shell or a `.env`
 | `FAST_PORT` | `8084` | Host port for the FastAPI service |
 | `ASPNET_PORT` | `8085` | Host port for the ASP.NET Core API |
 | `NESTJS_PORT` | `8086` | Host port for the NestJS API |
+| `IONIC_APK_PORT` | `8087` | Loopback host port for the debug APK download service |
 | `POSTGRES_PORT` | `5432` | Host port for PostgreSQL |
 | `APP_DB_NAME` | `showcase` | PostgreSQL database name |
 | `APP_DB_USER` | `showcase` | PostgreSQL username |
