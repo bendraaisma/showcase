@@ -37,6 +37,7 @@ backend/fast/             FastAPI service and Alembic migrations
 backend/aspnet/           ASP.NET Core API and EF Core migration
 backend/nestjs/           NestJS API and TypeORM migration
 frontend/angular/         Angular storefront
+mobile/ionic/             Ionic mobile app and Android debug APK service
 infrastructure/           Local Docker Compose stack and Garage/PostgreSQL setup
 ```
 
@@ -71,6 +72,7 @@ docker compose -f infrastructure/development/docker/docker-compose.yml up --buil
 | Service | URL |
 | ------- | --- |
 | Angular storefront | <http://localhost:4200> |
+| Android debug APK | <http://localhost:4200/download/showcase-debug.apk> |
 | Spring Boot API | <http://localhost:8080/api/products> |
 | Quarkus API | <http://localhost:8081/api/products> |
 | Micronaut API | <http://localhost:8082/api/products> |
@@ -113,6 +115,7 @@ The frontend's Nginx proxy routes API requests to the backend Services and image
 For service-specific setup, build, and test instructions, see:
 
 - [Angular storefront](frontend/angular/README.md)
+- [Ionic mobile app](mobile/ionic/README.md)
 - [Spring Boot API](backend/springboot/README.md)
 - [Quarkus API](backend/quarkus/README.md)
 - [Micronaut API](backend/micronaut/README.md)
