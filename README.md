@@ -2,6 +2,8 @@
 
 A full-stack product catalogue demo with an Angular storefront, an Ionic Android app, Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS REST APIs, PostgreSQL persistence, and Garage-hosted product images. The clients provide product search and category filters, plus a locally stored shopping cart.
 
+Watch [Draaisma Tech Showcase | Repository Walkthrough & Web/Mobile Development Setup](https://draaisma.tech/showcase-video) for a walkthrough of the repository and its web and mobile development setup.
+
 ## Architecture
 
 ```text
