@@ -1,6 +1,8 @@
 # Showcase Product Catalogue
 
-A full-stack product catalogue demo with an Angular storefront, Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS REST APIs, PostgreSQL persistence, and Garage-hosted product images. The frontend provides product search and category filters, plus a shopping cart stored in the browser.
+A full-stack product catalogue demo with an Angular storefront, an Ionic Android app, Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS REST APIs, PostgreSQL persistence, and Garage-hosted product images. The clients provide product search and category filters, plus a locally stored shopping cart.
+
+Watch [Draaisma Tech Showcase | Repository Walkthrough & Web/Mobile Development Setup](https://draaisma.tech/showcase-video) for a walkthrough of the repository and its web and mobile development setup.
 
 ## Architecture
 
@@ -14,8 +16,8 @@ Browser
   ├── Django API (localhost:8083) ───────────────────────────────┤
   ├── FastAPI (localhost:8084) ──────────────────────────────────┤
   ├── ASP.NET Core API (localhost:8085) ─────────────────────────┤
-  ├── NestJS API (localhost:8086) ────────────────────────────────┤
-  │                                                             ▼
+  ├── NestJS API (localhost:8086) ───────────────────────────────┤
+  │                                                              ▼
   │                                                    PostgreSQL (localhost:5432)
   └── Angular-resolved image URLs ────────────────────→ Garage web (localhost:3902)
 ```
@@ -24,6 +26,8 @@ Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS indep
 
 The cart and active catalogue filters are persisted in the browser's `localStorage`. They are not stored by the backend, and the API currently exposes read-only product data.
 
+The backend APIs require PostgreSQL but do not connect to Garage. Garage is needed when the Angular app displays product images.
+
 ## Repository Layout
 
 ```text
@@ -31,14 +35,15 @@ backend/springboot/       Spring Boot API and database migrations
 backend/quarkus/          Quarkus API and database migrations
 backend/micronaut/        Micronaut API and database migrations
 backend/jango/            Django API and database migrations
-backend/fast/              FastAPI service and Alembic migrations
-backend/aspnet/            ASP.NET Core API and EF Core migration
-backend/nestjs/            NestJS API and TypeORM migration
+backend/fast/             FastAPI service and Alembic migrations
+backend/aspnet/           ASP.NET Core API and EF Core migration
+backend/nestjs/           NestJS API and TypeORM migration
 frontend/angular/         Angular storefront
+mobile/ionic/             Ionic mobile app and Android debug APK service
 infrastructure/           Local Docker Compose stack and Garage/PostgreSQL setup
 ```
 
-The backend, frontend, and infrastructure directories are Git submodules. Clone with submodules:
+The backend, frontend, mobile, and infrastructure directories are Git submodules. Clone with submodules:
 
 ```bash
 git clone --recurse-submodules <repository-url>
@@ -69,6 +74,7 @@ docker compose -f infrastructure/development/docker/docker-compose.yml up --buil
 | Service | URL |
 | ------- | --- |
 | Angular storefront | <http://localhost:4200> |
+| Android debug APK | <http://localhost:4200/download/showcase-debug.apk> |
 | Spring Boot API | <http://localhost:8080/api/products> |
 | Quarkus API | <http://localhost:8081/api/products> |
 | Micronaut API | <http://localhost:8082/api/products> |
@@ -78,7 +84,7 @@ docker compose -f infrastructure/development/docker/docker-compose.yml up --buil
 | NestJS API | <http://localhost:8086/api/products> |
 | Garage-hosted images | <http://showcase-images.web.garage.localhost:3902/> |
 
-Compose starts PostgreSQL, all seven API implementations, Angular, Garage, and a one-shot `garage-import` service that syncs the files in `infrastructure/development/docker/data` to the Garage bucket. To sync the files again after adding or changing them, run:
+Compose starts PostgreSQL, all seven API implementations, Angular, the Ionic debug APK download service, Garage, and a one-shot `garage-import` service that syncs the files in `infrastructure/development/docker/data` to the Garage bucket. The APK build downloads the Android SDK and may take longer than the other services. To sync the files again after adding or changing them, run:
 
 ```bash
 docker compose -f infrastructure/development/docker/docker-compose.yml run --rm garage-import
@@ -98,18 +104,27 @@ docker compose -f infrastructure/development/docker/docker-compose.yml down
 
 The named PostgreSQL and Garage volumes are kept when the stack is stopped. Removing those volumes with `down -v` deletes their persisted data.
 
+## Kubernetes deployment
+
+The infrastructure pipeline deploys PostgreSQL and Garage automatically to the `staging-showcase` namespace. Its production deployment to `showcase` is manual. Deploy infrastructure before the applications; its production deployment must be promoted before production apps can use the database and image services.
+
+The backend pipeline deploys changed apps to staging automatically. Each `production_<app>` job is a manual promotion of that app's staged image to `showcase`. Backend Services are internal `ClusterIP` Services; the frontend reaches them by Service name. The frontend pipeline deploys to staging automatically and provides a manual `production_manual` deployment. Its public URLs are <https://staging-showcase.draaisma.tech> and <https://showcase.draaisma.tech>. The mobile pipeline likewise deploys the debug APK service to staging automatically and promotes it to production manually.
+
+The frontend's Nginx proxy routes API requests to the backend Services, image requests to Garage's web Service, `showcase-garage.<namespace>.svc.cluster.local:3902`, and `/download/` to `ionic-apk.<namespace>.svc.cluster.local:80`. These Services must be available in the frontend's target namespace. The APK is a debug build, not a release-signed APK. See the [infrastructure README](infrastructure/README.md), [backend README](backend/README.md), [frontend README](frontend/README.md), and [mobile README](mobile/README.md) for deployment prerequisites and details.
+
 ## Local Development
 
 For service-specific setup, build, and test instructions, see:
 
-- [Angular storefront](https://git.draaisma.tech/bernard/frontend/-/blob/develop/angular/README.md)
-- [Spring Boot API](https://git.draaisma.tech/bernard/backend/-/blob/develop/springboot/README.md)
-- [Quarkus API](https://git.draaisma.tech/bernard/backend/-/blob/develop/quarkus/README.md)
-- [Micronaut API](https://git.draaisma.tech/bernard/backend/-/blob/develop/micronaut/README.md)
-- [Django API](https://git.draaisma.tech/bernard/backend/-/blob/develop/jango/README.md)
-- [FastAPI](https://git.draaisma.tech/bernard/backend/-/blob/develop/fast/README.md)
-- [ASP.NET Core API](https://git.draaisma.tech/bernard/backend/-/blob/develop/aspnet/README.md)
-- [NestJS API](https://git.draaisma.tech/bernard/backend/-/blob/develop/nestjs/README.md)
+- [Angular storefront](frontend/angular/README.md)
+- [Ionic mobile app](mobile/ionic/README.md)
+- [Spring Boot API](backend/springboot/README.md)
+- [Quarkus API](backend/quarkus/README.md)
+- [Micronaut API](backend/micronaut/README.md)
+- [Django API](backend/jango/README.md)
+- [FastAPI](backend/fast/README.md)
+- [ASP.NET Core API](backend/aspnet/README.md)
+- [NestJS API](backend/nestjs/README.md)
 
 The Angular development proxy forwards `/api/springboot/**`, `/api/quarkus/**`, `/api/micronaut/**`, `/api/django/**`, `/api/fast/**`, `/api/aspnet/**`, and `/api/nestjs/**` to localhost ports `8080` through `8086`.
 
@@ -127,6 +142,7 @@ Compose supports these environment variables. Set them in your shell or a `.env`
 | `FAST_PORT` | `8084` | Host port for the FastAPI service |
 | `ASPNET_PORT` | `8085` | Host port for the ASP.NET Core API |
 | `NESTJS_PORT` | `8086` | Host port for the NestJS API |
+| `IONIC_APK_PORT` | `8087` | Loopback host port for the debug APK download service |
 | `POSTGRES_PORT` | `5432` | Host port for PostgreSQL |
 | `APP_DB_NAME` | `showcase` | PostgreSQL database name |
 | `APP_DB_USER` | `showcase` | PostgreSQL username |

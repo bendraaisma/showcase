@@ -7,3 +7,6 @@
 [submodule "infrastructure"]
 	path = infrastructure
 	url = https://git.draaisma.tech/bernard/infrastructure.git
+[submodule "mobile"]
+	path = mobile
+	url = https://git.draaisma.tech/bernard/mobile.git
