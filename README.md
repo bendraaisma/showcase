@@ -2,6 +2,8 @@
 
 A full-stack product catalogue demo with an Angular storefront, an Ionic Android app, Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS REST APIs, PostgreSQL persistence, and Garage-hosted product images. The clients provide product search and category filters, plus a locally stored shopping cart.
 
+Both clients also offer a Product Assistant. Spring Boot currently implements the AI endpoints using Groq; the assistant appears offline when the selected backend has no available AI status endpoint.
+
 Watch [Draaisma Tech Showcase | Repository Walkthrough & Web/Mobile Development Setup](https://draaisma.tech/showcase-video) for a walkthrough of the repository and its web and mobile development setup.
 
 ## Architecture
@@ -24,9 +26,11 @@ Browser
 
 Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS independently implement the same `GET /api/products` contract. The Angular app lets you select which API supplies the catalogue. Each backend uses its own PostgreSQL schema and migrations to create and seed its catalogue. The API returns image paths; Angular resolves them using its configured Garage image base URL, and Garage serves the image files separately.
 
+Angular and Ionic call `/api/{backend}/ai/status` and `/api/{backend}/ai/chat` for the selected backend. The development proxies and Nginx remove the backend segment; Spring Boot exposes these endpoints directly at `/api/ai/status` and `/api/ai/chat`.
+
 The cart and active catalogue filters are persisted in the browser's `localStorage`. They are not stored by the backend, and the API currently exposes read-only product data.
 
-The backend APIs require PostgreSQL but do not connect to Garage. Garage is needed when the Angular app displays product images.
+The Compose stack uses PostgreSQL for all backend APIs; Django and FastAPI also support SQLite for standalone local development. The APIs do not connect to Garage. Garage is needed when the Angular app displays product images.
 
 ## Repository Layout
 
@@ -58,6 +62,18 @@ git submodule update --init --recursive
 ## Run the Full Stack
 
 **Prerequisite:** Docker with the Compose plugin.
+
+To enable the Spring Boot Product Assistant, enter your Groq API key in the Bash terminal
+before starting the stack:
+
+```bash
+read -rs -p "Groq API key: " GROQ_API_KEY; echo
+export GROQ_API_KEY
+```
+
+The key is not displayed or saved in shell history. Run Compose in the same terminal and
+do not commit the key. Without it, the Product Assistant remains unavailable. See the
+[Spring Boot README](backend/springboot/README.md) for running the API with Gradle.
 
 From the Showcase repository root:
 
@@ -130,7 +146,7 @@ The Angular development proxy forwards `/api/springboot/**`, `/api/quarkus/**`, 
 
 ## Configuration and Local-Only Defaults
 
-Compose supports these environment variables. Set them in your shell or a `.env` file when running Compose from the repository root.
+Compose supports these environment variables. Set them in your shell, or specify an environment file using Compose's `--env-file` option. Keep credentials out of version control.
 
 | Variable | Default | Purpose |
 | -------- | ------- | ------- |
@@ -147,11 +163,14 @@ Compose supports these environment variables. Set them in your shell or a `.env`
 | `APP_DB_NAME` | `showcase` | PostgreSQL database name |
 | `APP_DB_USER` | `showcase` | PostgreSQL username |
 | `APP_DB_PASSWORD` | `change-me` | PostgreSQL password |
+| `GROQ_API_KEY` | *(empty)* | Server-side Groq API key for the Spring Boot Product Assistant |
 | `GARAGE_S3_PORT` | `3900` | Garage S3 API host port |
 | `GARAGE_WEB_PORT` | `3902` | Garage web host port |
 | `GARAGE_ADMIN_PORT` | `3903` | Garage admin host port |
 | `GARAGE_ACCESS_KEY_ID` | local placeholder | Garage S3 access key |
 | `GARAGE_SECRET_ACCESS_KEY` | local placeholder | Garage S3 secret key |
 | `GARAGE_BUCKET` | `showcase-images` | Garage bucket name |
+
+The Spring Boot [configuration reference](backend/springboot/README.md#configuration) lists the additional `AI_*` settings supported by Compose. Changing `GARAGE_BUCKET` also requires updating the bucket hostname in the Angular Nginx configuration and both development proxies.
 
 The database password and Garage S3 credentials in the Compose configuration are development placeholders, not production secrets. Garage's admin token and RPC secret in `infrastructure/development/docker/garage.toml` are also local-only defaults. The API has no authentication, and some service ports are exposed on the host. Do not use these defaults or expose this stack to an untrusted network.
