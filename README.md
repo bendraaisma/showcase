@@ -59,6 +59,18 @@ git submodule update --init --recursive
 
 **Prerequisite:** Docker with the Compose plugin.
 
+To enable the Spring Boot Product Assistant, enter your Groq API key in the Bash terminal
+before starting the stack:
+
+```bash
+read -rs -p "Groq API key: " GROQ_API_KEY; echo
+export GROQ_API_KEY
+```
+
+The key is not displayed or saved in shell history. Run Compose in the same terminal and
+do not commit the key. Without it, the Product Assistant remains unavailable. See the
+[Spring Boot README](backend/springboot/README.md) for running the API with Gradle.
+
 From the Showcase repository root:
 
 ```bash
@@ -147,6 +159,7 @@ Compose supports these environment variables. Set them in your shell or a `.env`
 | `APP_DB_NAME` | `showcase` | PostgreSQL database name |
 | `APP_DB_USER` | `showcase` | PostgreSQL username |
 | `APP_DB_PASSWORD` | `change-me` | PostgreSQL password |
+| `GROQ_API_KEY` | *(empty)* | Server-side Groq API key for the Spring Boot Product Assistant |
 | `GARAGE_S3_PORT` | `3900` | Garage S3 API host port |
 | `GARAGE_WEB_PORT` | `3902` | Garage web host port |
 | `GARAGE_ADMIN_PORT` | `3903` | Garage admin host port |
