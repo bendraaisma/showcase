@@ -6,6 +6,10 @@ Both clients also offer a Product Assistant. Spring Boot currently implements th
 
 Watch [Draaisma Tech Showcase | Repository Walkthrough & Web/Mobile Development Setup](https://draaisma.tech/showcase-video) for a walkthrough of the repository and its web and mobile development setup.
 
+## Code quality
+
+Visit [SonarQube](https://sonar.draaisma.tech) to explore the project's code analysis and available coverage results. The current CI jobs do not import test coverage reports.
+
 ## Architecture
 
 ```text
