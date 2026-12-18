@@ -8,7 +8,7 @@ Watch [Draaisma Tech Showcase | Repository Walkthrough & Web/Mobile Development 
 
 ## Code quality
 
-Visit [SonarQube](https://sonar.draaisma.tech) to explore the project's code analysis and available coverage results. The current CI jobs do not import test coverage reports.
+Visit [SonarQube](https://sonar.draaisma.tech) to explore the project's code analysis and available coverage results. The backend, Angular, and Ionic CI jobs publish test reports and coverage to GitLab; their default-branch SonarQube jobs import the corresponding coverage reports. See the [backend](backend/README.md#sonarqube-analysis), [frontend](frontend/README.md#sonarqube-analysis), and [mobile](mobile/README.md) READMEs for details.
 
 ## Architecture
 
@@ -35,6 +35,12 @@ Angular and Ionic call `/api/{backend}/ai/status` and `/api/{backend}/ai/chat` f
 The cart and active catalogue filters are persisted in the browser's `localStorage`. They are not stored by the backend, and the API currently exposes read-only product data.
 
 The Compose stack uses PostgreSQL for all backend APIs; Django and FastAPI also support SQLite for standalone local development. The APIs do not connect to Garage. Garage is needed when the Angular app displays product images.
+
+## API documentation
+
+Open the [API Explorer](http://localhost:4200/api-explorer/) from the Showcase header or directly in your browser. Select a backend to view its OpenAPI document and use Swagger UI's **Try it out** against that backend. Each backend also redirects its root URL to its own Swagger UI when accessed directly; the default local ports are listed below.
+
+The [shared OpenAPI contract](backend/api-contract/openapi.yaml) describes the common read-only catalogue API. Spring Boot's AI endpoints are an implementation-specific extension. See the [backend README](backend/README.md#shared-api-contract) for contract checks and current limitations.
 
 ## Repository Layout
 
@@ -94,6 +100,7 @@ docker compose -f infrastructure/development/docker/docker-compose.yml up --buil
 | Service | URL |
 | ------- | --- |
 | Angular storefront | <http://localhost:4200> |
+| API Explorer | <http://localhost:4200/api-explorer/> |
 | Android debug APK | <http://localhost:4200/download/showcase-debug.apk> |
 | Spring Boot API | <http://localhost:8080/api/products> |
 | Quarkus API | <http://localhost:8081/api/products> |
@@ -103,6 +110,8 @@ docker compose -f infrastructure/development/docker/docker-compose.yml up --buil
 | ASP.NET Core API | <http://localhost:8085/api/products> |
 | NestJS API | <http://localhost:8086/api/products> |
 | Garage-hosted images | <http://showcase-images.web.garage.localhost:3902/> |
+
+For an individual backend's Swagger UI, open its root URL instead of `/api/products`, for example <http://localhost:8080/> for Spring Boot. Rebuild the relevant containers after pulling application changes.
 
 Compose starts PostgreSQL, all seven API implementations, Angular, the Ionic debug APK download service, Garage, and a one-shot `garage-import` service that syncs the files in `infrastructure/development/docker/data` to the Garage bucket. The APK build downloads the Android SDK and may take longer than the other services. To sync the files again after adding or changing them, run:
 
