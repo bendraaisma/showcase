@@ -1,8 +1,10 @@
 # Showcase Product Catalogue
 
-A full-stack product catalogue demo with an Angular storefront, an Ionic Android app, Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS REST APIs, PostgreSQL persistence, and Garage-hosted product images. The clients provide product search and category filters, plus a locally stored shopping cart.
+A full-stack product catalogue demo with an Angular storefront, an Ionic mobile app, Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS REST APIs, PostgreSQL persistence, and Garage-hosted product images. The clients provide product search and category filters, plus a locally stored shopping cart.
 
 Both clients also offer a Product Assistant. Spring Boot currently implements the AI endpoints using Groq; the assistant appears offline when the selected backend has no available AI status endpoint.
+
+The mobile app has an [experimental Linux iOS build with xtool](mobile/ionic/README.md#linux-ios-build-with-xtool), separate from the Android Docker build. iOS signing and device installation have not been verified.
 
 Watch [Draaisma Tech Showcase | Repository Walkthrough & Web/Mobile Development Setup](https://draaisma.tech/showcase-video) for a walkthrough of the repository and its web and mobile development setup.
 
@@ -54,6 +56,7 @@ backend/aspnet/           ASP.NET Core API and EF Core migration
 backend/nestjs/           NestJS API and TypeORM migration
 frontend/angular/         Angular storefront
 mobile/ionic/             Ionic mobile app and Android debug APK service
+mobile/xtool-ios/         Experimental Linux iOS build tool
 infrastructure/           Local Docker Compose stack and Garage/PostgreSQL setup
 ```
 
