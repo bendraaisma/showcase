@@ -1,1 +1,18 @@
-{}
+{
+  "cSpell.words": [
+    "draaisma",
+    "flywaydb",
+    "gradleup",
+    "hikari",
+    "hsqldb",
+    "logmanager",
+    "micronaut",
+    "projectlombok",
+    "serde",
+    "smallrye",
+    "springdoc",
+    "springframework",
+    "testresources",
+    "webmvc"
+  ]
+}
